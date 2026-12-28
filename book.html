@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<title>The book - Roman Manokhin</title><meta name="description" content="Flip through the architecture portfolio of Roman Manokhin."><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>@font-face{font-family:Jost;src:url(fonts/Jost-400.ttf);font-display:swap}
+#bar a{color:inherit;margin-right:6px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}body{position:fixed;inset:0;width:100%}#tip{display:none;position:absolute;left:0;right:0;bottom:70px;text-align:center}@media(max-width:560px) and (orientation:portrait){#tip{display:block}}
+body{background:radial-gradient(ellipse at 50% 38%,#d2d1ce,#a9a8a4 78%);font-family:Jost,sans-serif;color:#231f20;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;inset:0 0 58px;display:flex;align-items:center;justify-content:center;}
+#book{position:relative;transition:transform .75s cubic-bezier(.4,.1,.25,1);touch-action:none;cursor:pointer}
+.pg{position:absolute;top:0;width:50%;height:100%;background-size:100% 100%;background-color:#fff}
+#L{left:0}#R{left:50%}
+#L::after,#R::after{content:"";position:absolute;inset:0;pointer-events:none}
+#L::after{background:linear-gradient(to left,rgba(0,0,0,.30),rgba(0,0,0,.07) 5%,rgba(255,255,255,.05) 11%,transparent 20%)}
+#R::after{background:linear-gradient(to right,rgba(0,0,0,.30),rgba(0,0,0,.07) 5%,rgba(255,255,255,.05) 11%,transparent 20%)}
+.edge{position:absolute;top:3px;bottom:-3px;background:repeating-linear-gradient(90deg,#f7f6f3 0 1px,#bdbbb6 1px 2px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.cast{position:absolute;top:0;width:50%;height:100%;pointer-events:none;opacity:0;background:#000}
+#castR{left:50%}#castL{left:0}
+#shadow{position:absolute;top:2%;height:97%;box-shadow:0 26px 60px 6px rgba(0,0,0,.42)}
+#mv{position:absolute;display:none;z-index:5;pointer-events:none}
+#bar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px}
+button,select{font:inherit;color:inherit;background:rgba(255,255,255,.55);border:1px solid rgba(35,31,32,.35);height:36px;min-width:40px;padding:0 12px;border-radius:3px;cursor:pointer}
+button:hover,select:hover{background:#fff}button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid #231f20;outline-offset:2px}
+#n{white-space:nowrap;min-width:96px;text-align:center}
+@media(max-width:560px){#fs{display:none}select{max-width:104px}#bar{gap:6px;font-size:14px}#n{min-width:70px}}
+</style></head><body>
+<div id="stage"><div id="book" aria-label="Portfolio book. Use the left and right arrow keys to turn pages.">
+<div id="shadow"></div><div class="edge" id="eL"></div><div class="edge" id="eR"></div>
+<div class="pg" id="L"></div><div class="pg" id="R"></div><div class="cast" id="castL"></div><div class="cast" id="castR"></div><canvas id="mv"></canvas></div></div>
+<p id="tip">Turn your phone sideways for bigger pages</p><div id="bar"><a href="index.html">Home</a><button id="prev" aria-label="Previous page">&#8592;</button><span id="n" aria-live="polite"></span><button id="next" aria-label="Next page">&#8594;</button>
+<select id="go" aria-label="Go to a project"></select><button id="fs">Full screen</button></div>
+<script>
+const P=["book/00.webp", "book/01.webp", "book/02.webp", "book/03.webp", "book/04.webp", "book/05.webp", "book/06.webp", "book/07.webp", "book/08.webp", "book/09.webp", "book/10.webp", "book/11.webp", "book/12.webp", "book/13.webp", "book/14.webp", "book/15.webp", "book/16.webp", "book/17.webp", "book/18.webp", "book/19.webp", "book/20.webp", "book/21.webp", "book/22.webp", "book/23.webp", "book/24.webp", "book/25.webp", "book/26.webp", "book/27.webp", "book/28.webp", "book/29.webp", "book/30.webp", "book/31.webp", "book/32.webp", "book/33.webp", "book/34.webp", "book/35.webp", "book/36.webp", "book/37.webp", "book/38.webp", "book/39.webp", "book/40.webp", "book/41.webp", "book/42.webp", "book/43.webp", "book/44.webp", "book/45.webp", "book/46.webp", "book/47.webp", "book/48.webp", "book/49.webp", "book/50.webp", "book/51.webp", "book/52.webp", "book/53.webp"],LINKS=[[0.8335352396479334, 0.08903433014778424, 0.9744681671676988, 0.3410182833962302, 2], [0.5350402065432726, 0.36201694616693403, 0.6759730615652589, 0.61400089941538, 10], [0.6842876868467135, 0.36201694616693403, 0.8252206143664789, 0.61400089941538, 13], [0.8335352396479334, 0.36201694616693403, 0.9744681671676988, 0.61400089941538, 16], [0.5350402065432726, 0.6349995621860839, 0.6759730615652589, 0.8869835154345298, 19], [0.6842876868467135, 0.6349995621860839, 0.8252206143664789, 0.8869835154345298, 23], [0.8335352396479334, 0.6349995621860839, 0.9744681671676988, 0.8869835154345298, 25]],PROJ=[["Cover", 0], ["Contents", 1], ["Outreach", 2], ["Fresno Station", 10], ["KinRise Tower", 13], ["Maui Hotel", 16], ["Redwood Cedar Lake House", 19], ["GS1 Office Building", 23], ["Fogo Island Inn", 25], ["Back cover", 27]],AR=841.89/595.28;
+// P[0]=cover, P[1..]=pages 2,3,4..., last=back cover. Spread s shows left P[2s-1], right P[2s]
+const S=P.length/2,$=i=>document.getElementById(i),book=$('book'),mv=$('mv'),cx=mv.getContext("2d"),face1=document.createElement("canvas"),face2=document.createElement("canvas");
+const urls=P,cache={},pre=new Proxy({},{get:(_,i)=>{if(!P[i])return new Image();if(!cache[i]){cache[i]=new Image();cache[i].src=P[i]}return cache[i]}}),near=()=>{for(let k=2*cur-3;k<=2*cur+4;k++)if(P[k])pre[k]};
+let cur=0,W=0,H=0,busy=false,la=0,lb=0,dpr=1,queue=0;
+const url=i=>i>=0&&i<urls.length?`url(${urls[i]})`:'none',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function face(el,i){el.style.display=i<0||i>=urls.length?'none':'';el.style.backgroundImage=url(i)}
+function statics(l,r){face($('L'),2*l-1);face($('R'),2*r)}
+function edges(){const t=Math.min(12,W*.012),l=cur/S*t,r=(S-cur)/S*t,a=$('eL').style,b=$('eR').style;
+ a.display=cur>0?'':'none';b.display=cur<S?'':'none';a.left=-l+'px';a.width=l+4+'px';b.left=W-4+'px';b.width=r+4+'px';
+ const s=$('shadow').style;s.left=cur==0?'50%':'0';s.width=cur==0||cur==S?'50%':'100%'}
+function centre(c){book.style.transform=`translateX(${c==0?-W/4:c==S?W/4:0}px)`}
+function label(){$('n').textContent=cur==0?'Cover':cur==S?'Back cover':`${2*cur} - ${2*cur+1} of ${2*S-1}`;$('prev').disabled=cur==0;$('next').disabled=cur==S;
+ let k=0;PROJ.forEach((p,i)=>{if(p[1]<=cur)k=i});$('go').selectedIndex=k}
+function rest(){statics(cur,cur);mv.style.display='none';$('castL').style.opacity=$('castR').style.opacity=0;edges();centre(cur);label();near()}
+function size(){const a=innerWidth*.94,h=(innerHeight-58)*.92;W=Math.min(a,h*AR*2);H=W/2/AR;book.style.width=W+'px';book.style.height=H+'px';build();rest()}
+function build(){dpr=Math.min(2,devicePixelRatio||1);const m=H*.32;mv.width=Math.round(W*1.3*dpr);mv.height=Math.round((H+2*m)*dpr);
+ mv.style.cssText=`left:${-W*.15}px;top:${-m}px;width:${W*1.3}px;height:${H+2*m}px;display:none`;
+ for(const c of[face1,face2]){c.width=Math.round(W/2*dpr);c.height=Math.round(H*dpr)}}
+// one leaf between spread a (left) and b (right), a<b. p: 0 lies right, 1 lies left
+function paint(c,i){const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);const im=pre[i];if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,c.width,c.height);else im.onload=()=>{im.onload=null;g.drawImage(im,0,0,c.width,c.height)}}
+function load(a,b){la=a;lb=b;statics(a,b);paint(face1,2*a);paint(face2,2*b-1);mv.style.display='block'}
+// the page bends about a vertical axis, so every column of it stays a vertical column: draw it column by column
+function pose(p){const M=400,fw=face1.width,fh=face1.height,D=W*dpr*1.7,x0=mv.width/2,y0=mv.height/2,ds=fw/M,bend=.85*Math.sin(Math.PI*p),root=Math.PI*p;
+ cx.clearRect(0,0,mv.width,mv.height);cx.imageSmoothingQuality='high';let x=0,z=0,px=Math.round(x0),sp=0;
+ for(let i=1;i<=M;i++){const t=Math.max(0,root-bend*(i-.5)/M);x+=Math.cos(t)*ds;z+=Math.sin(t)*ds;const k=D/(D-z),X=Math.round(x0+x*k);if(X==px)continue;
+  const front=X>px,l=Math.min(X,px),w=Math.abs(X-px),h=fh*k,sw=Math.max(1,i*ds-sp),sx=front?sp:fw-i*ds;
+  cx.drawImage(front?face1:face2,Math.max(0,Math.min(fw-sw,sx)),0,sw,fh,l,y0-h/2,w,h);
+  const d=(front?.42:.34)*Math.sin(t);if(d>.004){cx.fillStyle=`rgba(0,0,0,${d})`;cx.fillRect(l,y0-h/2,w,h)}
+  px=X;sp=i*ds}
+ const sh=.32*Math.sin(Math.PI*p);$('castR').style.opacity=lb==S?0:sh*(1-p);$('castL').style.opacity=la==0?0:sh*p}
+function anim(p0,p1,ms,done){const t0=performance.now();(function f(t){let k=Math.min(1,Math.max(0,(t-t0)/ms)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pose(p0+(p1-p0)*e);k<1?requestAnimationFrame(f):done()})(t0)}
+function go(to,ms=850){to=Math.max(0,Math.min(S,to));if(to==cur)return;if(busy){queue=to;return}
+ if(calm){cur=to;rest();return}
+ busy=true;const fwd=to>cur,a=Math.min(cur,to),b=Math.max(cur,to);load(a,b);pose(fwd?0:1);
+ cur=to;centre(to);label();anim(fwd?0:1,fwd?1:0,ms,()=>{busy=false;rest();if(queue!==null){const q=queue;queue=null;go(q,380)}})}
+queue=null;const step=d=>go((busy&&queue!==null?queue:cur)+d);
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>$('fs').textContent=document.fullscreenElement?'Exit full screen':'Full screen';
+PROJ.forEach(p=>$('go').add(new Option(p[0],p[1])));$('go').onchange=e=>{go(+e.target.value);e.target.blur()};
+addEventListener('keydown',e=>{if(e.target.tagName=='SELECT')return;const k=e.key;if(k=='ArrowRight'||k=='PageDown'||(k==' '&&e.target.tagName!='BUTTON'))step(1);else if(k=='ArrowLeft'||k=='PageUp')step(-1);else if(k=='Home')go(0);else if(k=='End')go(S)});
+// drag a page, or click it
+let d=null;const at=e=>{const r=$('stage').getBoundingClientRect(),off=cur==0?-W/4:cur==S?W/4:0;return e.clientX-(r.left+r.width/2+off)};
+book.addEventListener('pointerdown',e=>{if(busy||e.button)return;const x=at(e),f=x>0;if(f?cur==S:cur==0)return;d={x,f,x0:e.clientX,y0:e.clientY,on:false,p:f?0:1};book.setPointerCapture(e.pointerId)});
+book.addEventListener('pointermove',e=>{if(!d){if(cur==1){book.style.cursor='pointer'}return}
+ if(!d.on){if(Math.abs(e.clientX-d.x0)<6||calm)return;d.on=true;busy=true;d.f?load(cur,cur+1):load(cur-1,cur);d.c=d.x;book.style.cursor='grabbing'}
+ const m=Math.max(-1,Math.min(1,(d.c+e.clientX-d.x0)/Math.abs(d.x)));d.p=Math.acos(m)/Math.PI;pose(d.p)});
+function up(e){if(!d)return;const q=d;d=null;book.style.cursor='';
+ if(!q.on){if(e.type=='pointercancel')return;const r=book.getBoundingClientRect();
+  if(cur==1){const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height,l=LINKS.find(l=>u>=l[0]&&u<=l[2]&&v>=l[1]&&v<=l[3]);if(l)return go(l[4])}
+  return step(q.f?1:-1)}
+ const done=q.f?q.p>.22:q.p<.78,to=done?cur+(q.f?1:-1):cur,end=q.f?(done?1:0):(done?0:1);cur=to;centre(to);label();
+ anim(q.p,end,120+520*Math.abs(end-q.p),()=>{busy=false;rest()})}
+book.addEventListener('pointerup',up);book.addEventListener('pointercancel',up);
+let w=0;addEventListener('wheel',e=>{const t=Date.now();if(t-w<450||Math.abs(e.deltaY)+Math.abs(e.deltaX)<12)return;w=t;step((e.deltaY||e.deltaX)>0?1:-1)},{passive:true});
+addEventListener('resize',size);size();
+</script></body></html>
