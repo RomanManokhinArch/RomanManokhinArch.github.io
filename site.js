@@ -16,18 +16,11 @@ if(hero&&!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches){const bo
  box.addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;if(!run)run=requestAnimationFrame(tick);const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(hero.getScreenCTM().inverse());
   L.forEach(([l,a,b,c,d])=>{const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((p.x-a)*u+(p.y-b)*v)/(u*u+v*v))),q=Math.hypot(p.x-a-t*u,p.y-b-t*v);l.style.strokeWidth=q<90?1.6+2.4*(1-q/90):''})});
  box.addEventListener('pointerleave',()=>L.forEach(k=>k[0].style.strokeWidth=''))}
-// header comes back when you scroll up; project pages show reading progress and a slow drift on the top image
-const top_=document.querySelector('.top'),ph=document.querySelector('.ph img');let ly=scrollY,bar;
-if(document.body.classList.contains('proj')){bar=document.createElement('div');bar.className='prog';document.body.append(bar)}
+// header comes back when you scroll up
+const top_=document.querySelector('.top');let ly=scrollY;
 const onS=()=>{const y=scrollY,far=y>innerHeight*.75;if(far!=top_.classList.contains('fix')){top_.classList.remove('go2','show');top_.classList.toggle('fix',far);if(far)requestAnimationFrame(()=>requestAnimationFrame(()=>top_.classList.add('go2')))}else if(far&&Math.abs(y-ly)>4)top_.classList.toggle('show',y<ly);
- if(Math.abs(y-ly)>4)ly=y;if(bar)bar.style.transform='scaleX('+y/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';if(ph&&!calm&&y<innerHeight)ph.style.transform='translateY('+y*.16+'px)'};
+ if(Math.abs(y-ly)>4)ly=y;};
 addEventListener('scroll',onS,{passive:true});onS();
-// things below the screen slide in once, images wipe open from the top
-if(!calm&&'IntersectionObserver' in window&&Element.prototype.animate){const el=[...document.querySelectorAll('.txt,.row>figure,.grid li,.book>*,.about>h2,.about>h3,.about>.big,.about>.go,.job,.about dl>div,.tools li,.next span')].filter(x=>x.getBoundingClientRect().top>innerHeight*.95),E='cubic-bezier(.2,.7,.2,1)';
- const io=new IntersectionObserver(a=>a.forEach(x=>{if(!x.isIntersecting)return;const t=x.target;io.unobserve(t);t.classList.remove('rv');const delay=Math.min(8,[...t.parentNode.children].indexOf(t))*(t.matches('.row>figure,.tools li,.grid li,dl>div')?70:0),b=t.matches('figure')&&t.firstElementChild;
-  if(b){b.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:750,delay,easing:E,fill:'backwards'});t.lastElementChild.animate([{opacity:0},{opacity:1}],{duration:400,delay:delay+350,fill:'backwards'})}
-  else t.animate([{opacity:0,translate:'0 30px'},{opacity:1,translate:'0 0'}],{duration:550,delay,easing:E,fill:'backwards'})}),{rootMargin:'0px 0px -3% 0px'});
- el.forEach(x=>{x.classList.add('rv');io.observe(x)})}
 // moving between pages: the picture you click grows into the next page's top image
 document.querySelectorAll('.grid li a,.next').forEach(a=>a.addEventListener('click',()=>{const h=document.querySelector('.ph');if(h)h.style.viewTransitionName='none';(a.querySelector('.pic')||a).style.viewTransitionName='shot'}));
 addEventListener('pageshow',e=>{if(e.persisted)document.querySelectorAll('.ph,.pic,.next').forEach(x=>x.style.viewTransitionName='')});
